@@ -101,7 +101,7 @@ public sealed class MainForm : Form
         _net.Connect(foodLeft, moveLeft, 1.2, 1);
 
         // === Sensory → Inhibitory ===
-        _net.Connect(satiety, stop, 2.0, 1);
+        _net.Connect(satiety, stop, weight: 1.6, delay: 1);
 
         // === Inhibitory → Motor ===
         _net.Connect(stop, moveRight, -1.5, 1);
@@ -118,6 +118,7 @@ public sealed class MainForm : Form
         // ==================== СИМУЛЯЦИЯ ====================
         _sim = new Simulation(_net);
         _sim.NoiseAmplitude = 1.5;
+
 
         _sim.PlasticityEnabled = true;
         _sim.LearningRate = 0.05;
@@ -140,15 +141,21 @@ public sealed class MainForm : Form
         _sim.Homeostasis = new Homeostasis(windowSize: 100)
         {
             ActivityTarget = 0.12,
-            WeightNormTarget = 5.0,
-            SpikeCost = 0.0008,
+            WeightNormPerSynapse = 1.15,
+            SpikeCost = 0.0015,
             PassiveDrain = 0.00001,
             FoodRestore = 0.4,
         };
 
+        // Калибруем target под текущую структуру сети
+        _sim.Homeostasis.CalibrateWeightTarget(_net.Synapses.Count);
+
         // Среда
         _env = new Core.Environment(seed: 42);
-        _envObs = new EnvironmentObserver(_env, _sim.Homeostasis, moveRight, moveLeft);
+        _envObs = new EnvironmentObserver(_env, _sim.Homeostasis, moveRight, moveLeft)
+        {
+            Modulator = _sim.Modulator,
+        };
         _sim.AddObserver(_envObs);
 
         // Сенсорный вход

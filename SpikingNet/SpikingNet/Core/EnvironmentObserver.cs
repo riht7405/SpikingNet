@@ -1,16 +1,12 @@
 ﻿namespace SpikingNet.Core;
 
-/// <summary>
-/// Связка среда ↔ сеть. Реализует ISimulationObserver: каждый такт
-/// читает спайки моторных нейронов и двигает агента в мире.
-/// Если агент поел — восстанавливает энергию в гомеостазе.
-/// </summary>
 public sealed class EnvironmentObserver : ISimulationObserver
 {
     public Environment Env { get; }
     public Homeostasis Homeostasis { get; }
     public Neuron MoveRight { get; }
     public Neuron MoveLeft { get; }
+    public Neuromodulator? Modulator { get; set; }  // ← новое
 
     public EnvironmentObserver(Environment env, Homeostasis homeostasis,
                                Neuron moveRight, Neuron moveLeft)
@@ -32,7 +28,11 @@ public sealed class EnvironmentObserver : ISimulationObserver
         if (direction != 0)
         {
             bool ate = Env.Move(direction);
-            if (ate) Homeostasis.Eat();
+            if (ate)
+            {
+                Homeostasis.Eat();
+                Modulator?.Release();  // ← поел → дофамин
+            }
         }
     }
 

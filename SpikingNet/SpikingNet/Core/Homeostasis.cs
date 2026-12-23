@@ -4,7 +4,16 @@ public sealed class Homeostasis
 {
     // --- Цели ---
     public double ActivityTarget { get; set; } = 0.12;
-    public double WeightNormTarget { get; set; } = 5.0;
+    // Target для общего WeightNorm. По умолчанию: 0.7 × кол-во синапсов.
+    // При 15 синапсах → target 10.5. При 6 синапсах → target 4.2.
+    public double WeightNormPerSynapse { get; set; } = 0.7;
+    public double WeightNormTarget { get; set; } = 0.0;
+
+    // Вызывать один раз после построения сети.
+    public void CalibrateWeightTarget(int synapseCount)
+    {
+        WeightNormTarget = WeightNormPerSynapse * synapseCount;
+    }
 
     // --- Текущие значения ---
     public double ActivityLevel { get; private set; }
@@ -57,7 +66,8 @@ public sealed class Homeostasis
 
         PreviousDiscomfort = Discomfort;
         double activityErr = Math.Abs(ActivityLevel - ActivityTarget) / ActivityTarget;
-        double weightErr = Math.Abs(WeightNorm - WeightNormTarget) / WeightNormTarget;
+        double safeTarget = Math.Max(0.1, WeightNormTarget);
+        double weightErr = Math.Abs(WeightNorm - safeTarget) / safeTarget;
         double energyErr = 1.0 - Energy;   // 0 = сыт, 1 = пуст
         Discomfort = 0.5 * activityErr + 0.3 * weightErr + 2.0 * energyErr;
 

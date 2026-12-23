@@ -34,7 +34,9 @@ public sealed class Neuromodulator
     }
 
     /// <summary>Множитель для LearningRate. На baseline ≈ 0.14, на пике = 1.0.</summary>
-    public double PlasticityGain => 0.1 + 0.9 * Level;
+    // Было ×7 при вспышке. Стало ×2 при вспышке. Достаточно, чтобы
+    // сеть училась, но не настолько, чтобы обгонять гомеостаз.
+    public double PlasticityGain => 0.1 + 0.3 * Level;
 
     /// <summary>Восстановить состояние из чекпоинта.</summary>
     internal void RestoreState(double level, long totalReleases)

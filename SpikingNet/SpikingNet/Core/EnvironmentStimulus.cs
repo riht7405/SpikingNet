@@ -39,7 +39,7 @@ public sealed class EnvironmentStimulus : IStimulus
         // Satiety — линейно от энергии: голоден → молчит, сыт → активен
         // При Energy 0.5 → ток 0
         // При Energy 0.9 → ток 0.8 (выше порога 0.5)
-        double satietyCurrent = Math.Max(0.0, Homeostasis.Energy - 0.5) * 2.0;
+        double satietyCurrent = Math.Max(0.0, Homeostasis.Energy - 0.75) * 3.0;
         if (satietyCurrent > 0)
             inputCurrents[Satiety.Index] += satietyCurrent;
     }
